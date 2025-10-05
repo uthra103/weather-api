@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+
+</head>
+
+<body>
+  <div class="container d-flex flex-column align-items-center justify-content-center vh-100">
+    <div class="card text-center p-4" style="max-width: 400px; width: 100%;">
+      <h3 class="mb-3">🌤️ Weather App</h3>
+
+      <!-- Searchbar -->
+      <div class="input-group mb-3">
+        <input type="text" id="cityInput" class="form-control" placeholder="Enter city name">
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+      </div>
+
+      <!-- Error Message -->
+      <div id="error"></div>
+
+      <!-- Weather Info -->
+      <div id="weatherInfo" class="mt-4" style="display: none;">
+        <h4 id="cityName"></h4>
+        <img id="weatherIcon" class="weather-icon" alt="">
+        <p id="description" class="lead mb-1"></p>
+        <h2 id="temperature"></h2>
+        <p>💨 Wind: <span id="wind"></span> m/s</p>
+        <p>💧 Humidity: <span id="humidity"></span>%</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "c39627ecadfeda6f202d9e91e10fef3d"; // Your OpenWeatherMap API key
+    const searchBtn = document.getElementById("searchBtn");
+    const cityInput = document.getElementById("cityInput");
+    const errorDiv = document.getElementById("error");
+    const weatherInfo = document.getElementById("weatherInfo");
+
+    async function getWeather(city) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("City not found. Please enter a valid city name.");
+        }
+
+        const data = await response.json();
+        displayWeather(data);
+      } catch (error) {
+        errorDiv.textContent = error.message;
+        weatherInfo.style.display = "none";
+      }
+    }
+
+    function displayWeather(data) {
+      errorDiv.textContent = "";
+      weatherInfo.style.display = "block";
+
+      document.getElementById("cityName").textContent = `${data.name}, ${data.sys.country}`;
+      document.getElementById("temperature").textContent = `${data.main.temp.toFixed(1)} °C`;
+      document.getElementById("description").textContent = data.weather[0].description;
+      document.getElementById("wind").textContent = data.wind.speed;
+      document.getElementById("humidity").textContent = data.main.humidity;
+      document.getElementById("weatherIcon").src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    }
+
+    // Event Listener for button
+    searchBtn.addEventListener("click", () => {
+      const city = cityInput.value.trim();
+      if (city === "") {
+        errorDiv.textContent = "Please enter a city name";
+        weatherInfo.style.display = "none";
+        return;
+      }
+      getWeather(city);
+      cityInput.value = "";
+    });
+
+    // Allow Enter key press
+    cityInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        searchBtn.click();
+      }
+    });
+  </script>
+</body>
+
+</html>
